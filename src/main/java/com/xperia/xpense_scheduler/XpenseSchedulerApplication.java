@@ -7,7 +7,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 		"com.xperia.xpense_scheduler",
 		"org.xperia.repository",
 		"org.xperia.service",
-		"org.xperia.client"
+		"org.xperia.client",
+		"org.xperia.kafka"
 })
 public class XpenseSchedulerApplication {
 

@@ -1,14 +1,14 @@
 package com.xperia.xpense_scheduler.jobs;
 
-import com.xperia.xpense_scheduler.client.InternalClient;
 import com.xperia.xpense_scheduler.jobs.scheduler.ScheduledJob;
-import com.xperia.xpense_scheduler.kafka.XpenseProducer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.xperia.client.GoogleClient;
+import org.xperia.client.InternalClient;
+import org.xperia.kafka.XpenseProducer;
 import org.xperia.models.SharedMailDetails;
 import org.xperia.models.SharedUserSetting;
 import org.xperia.models.UserOauthToken;
@@ -42,9 +42,11 @@ public class GmailMessageJob implements ScheduledJob {
 
     @Override
     public void execute() {
-
+        long startTime = System.currentTimeMillis();
+        LOGGER.info("Started executing GmailMessageJob : {}", startTime);
         List<UserOauthToken> tokens = this.internalClient.findAllAuthTokens();
         for (UserOauthToken token : tokens){
+            //Todo replace mailLabelId with the correct Setting enum
             SharedUserSetting setting = this.internalClient.findUserSettingByType(token.getUserEmail(), "mailLabelId");
             SharedMailDetails mailDetails = this.internalClient.findMailDetailsOfUser(token.getUserEmail());
             Long currentTimestamp = System.currentTimeMillis();
@@ -59,14 +61,18 @@ public class GmailMessageJob implements ScheduledJob {
                                 String.valueOf(setting.getPayload().get("mailLabelId").asText()));
                 for (int i = 0; i < historyResponse.history().size(); i++){
                     List<GoogleHistoryMessagesAddedModel> items = historyResponse.history().get(i).messagesAdded();
-                    GoogleHistoryMessagesAddedModel messagesAdded = items.get(i);
-                    String messageId = messagesAdded.message().id();
-                    this.kafkaProducer.send(XpenseKafkaTopics.MAIL_MESSAGE_ID.getName(), messageId, messageId);
+                    if (items == null) continue;
+                    for(GoogleHistoryMessagesAddedModel messageAdded: items){
+                        String messageId = messageAdded.message().id();
+                        this.kafkaProducer.send(XpenseKafkaTopics.MAIL_MESSAGE_ID.getName(), token.getUserId(), messageId);
+                    }
                 }
             } catch (Exception ex){
                 LOGGER.error("Error fetching messages for the user : {}", token.getUserEmail(), ex);
             }
         }
+        long endTime = System.currentTimeMillis();
+        LOGGER.info("Completed GmailMessageJob : {} ; Time taken (s) : {}", endTime, (endTime - startTime)/1000);
     }
 
     @Override

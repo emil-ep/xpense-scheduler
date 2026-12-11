@@ -25,7 +25,7 @@ mutualFund:
   api:
     url: "https://api.mfapi.in/mf"
   job:
-    enabled: true
+    enabled: false
 
 kafka:
   bootstrap:
