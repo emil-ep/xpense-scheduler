@@ -3,7 +3,6 @@ package com.xperia.xpense_scheduler.jobs;
 
 import com.xperia.xpense_scheduler.models.entity.tracker.JobStatus;
 import com.xperia.xpense_scheduler.jobs.scheduler.ScheduledJob;
-import com.xperia.xpense_scheduler.kafka.XpenseProducer;
 import com.xperia.xpense_scheduler.services.JobStatusService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +11,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
+import org.xperia.kafka.XpenseProducer;
 import org.xperia.models.JobStatusEnum;
 import org.xperia.models.MutualFundSchemeConsumerModel;
 import org.xperia.models.XpenseKafkaTopics;
