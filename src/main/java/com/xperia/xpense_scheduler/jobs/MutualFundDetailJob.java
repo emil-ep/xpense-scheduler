@@ -1,7 +1,6 @@
 package com.xperia.xpense_scheduler.jobs;
 
 import com.xperia.xpense_scheduler.jobs.scheduler.ScheduledJob;
-import com.xperia.xpense_scheduler.kafka.XpenseProducer;
 import com.xperia.xpense_scheduler.models.entity.tracker.JobStatus;
 import com.xperia.xpense_scheduler.services.JobStatusService;
 import org.slf4j.Logger;
@@ -10,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.xperia.entities.mf.MutualFundScheme;
+import org.xperia.kafka.XpenseProducer;
 import org.xperia.models.JobStatusEnum;
 import org.xperia.models.XpenseKafkaTopics;
 import org.xperia.service.MutualFundSchemeService;
@@ -77,6 +77,6 @@ public class MutualFundDetailJob implements ScheduledJob {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return false;
     }
 }
